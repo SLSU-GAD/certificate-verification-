@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Certificate Verification</title>
+<style>
+body { font-family: Arial, sans-serif; background: #f4f4f9; padding: 50px; }
+.container { max-width: 800px; margin: auto; background: #fff; padding: 40px; border-radius: 15px; box-shadow: 0 0 20px rgba(0,0,0,0.1); }
+h1 { text-align: center; color: #2c3e50; }
+.tagline { text-align: center; font-size: 18px; margin-bottom: 20px; }
+.result { font-size: 20px; text-align: center; margin: 20px 0; }
+.authenticated { color: green; font-weight: bold; }
+.not-authenticated { color: red; font-weight: bold; }
+.participant-list { margin-top: 30px; padding-left: 20px; }
+.participant-list li { margin: 5px 0; }
+.highlight { background-color: #d4edda; font-weight: bold; padding: 5px; border-radius: 5px; }
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>Certificate Verification</h1>
+    <p class="tagline">Scan or enter your Certificate ID to confirm participation in WE for Women’s Health and Equality – SLSU Women’s Month 2026.</p>
+    <p class="result" id="result">Verifying...</p>
+
+    <h2>All Participants</h2>
+    <ul id="participantsList" class="participant-list"></ul>
+</div>
+
+<script>
+// Load participants JSON
+let participants = [];
+fetch('participants.json')
+  .then(response => response.json())
+  .then(data => {
+    participants = data;
+    const list = document.getElementById('participantsList');
+    participants.forEach(p => {
+      const li = document.createElement('li');
+      li.textContent = p.name + " - " + p.event;
+      li.id = "participant-" + p.certificate_id;
+      list.appendChild(li);
+    });
+
+    // After loading participants, check the URL
+    const params = new URLSearchParams(window.location.search);
+    const certId = params.get('id');
+
+    const result = document.getElementById('result');
+    if(certId){
+        const participant = participants.find(p => p.certificate_id === certId);
+        if(participant){
+            result.innerHTML = `Certificate for <strong>${participant.name}</strong> is <span class="authenticated">AUTHENTIC</span>.`;
+            // Highlight participant in the list
+            const li = document.getElementById("participant-" + certId);
+            if(li) li.classList.add("highlight");
+            // Scroll to highlighted participant
+            li.scrollIntoView({ behavior: "smooth", block: "center" });
+        } else {
+            result.innerHTML = `<span class="not-authenticated">Certificate ID not found.</span>`;
+        }
+    } else {
+        result.textContent = "No Certificate ID provided.";
+    }
+  });
+</script>
+</body>
+</html>
